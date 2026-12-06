@@ -95,7 +95,7 @@ const RIVAL_QUIPS = [
   'أنا ملك الحارة، ارجع ورا شوية',
   'شكلك كده هتتأخر على الشغل',
   'هات لي غيرك يا حبيبي',
-  'ده أنا بطل شبرا كلها',
+  'ده أنا بطل الفشن كلها',
   'بص في المراية… أه ما فيش مراية',
   'يا عم أنا واقف هنا من الفجر',
   'حد يلحق يشتري لي توكتوك جديد',
@@ -114,18 +114,14 @@ const PLAYER_QUIPS = [
   'يا جماعة أنا رايح مشوار مهم'
 ];
 
-// شوارع مصرية — كل شارع له لون سما وأرضية
+// محطات المشوار — الفشن أول محطة والفقاعي آخر محطة
 const STREETS = [
-  { name:'شبرا', sky:['#7ec8e3','#cdeef7'], sun:'#fff3c4', road:'#5a5f66', road2:'#4c5157',
-    side:'#e8dcc0', wall:['#e3cba3','#d9b98a','#cbb894','#e8d3ae'], accent:'#c0563a', night:false },
-  { name:'السيدة زينب', sky:['#f6b26b','#f7dfa5'], sun:'#ffd166', road:'#575b60', road2:'#494d52',
-    side:'#e0cfa8', wall:['#e6c79c','#d7ae7d','#cdb08b','#e9d6b0'], accent:'#8c3b2e', night:false },
-  { name:'المعادي', sky:['#8e6bb3','#f0a6a0'], sun:'#ffd9a0', road:'#4e5257', road2:'#414549',
-    side:'#cfc2a5', wall:['#dcc39c','#c9a97f','#bfa98c','#e0cdac'], accent:'#3f6b52', night:false },
-  { name:'الإسكندرية', sky:['#0b2a4a','#1c5c7a'], sun:'#f4f1d0', road:'#3f444a', road2:'#34383d',
-    side:'#b9b2a0', wall:['#9fb0b8','#8d9ea6','#a9b7bc','#c2ccd0'], accent:'#2a7f8c', night:true },
-  { name:'أسوان', sky:['#f0b25a','#ffe6b0'], sun:'#fff0b8', road:'#6b6055', road2:'#5b5148',
-    side:'#e2cfa2', wall:['#e8c79a','#dbb079','#cf9f6a','#f0d9b0'], accent:'#a34b2a', night:false }
+  { name:'الفشن', sky:['#7ec8e3','#cdeef7'], sun:'#fff3c4', road:'#5a5f66', road2:'#4c5157', side:'#e8dcc0', wall:['#e3cba3','#d9b98a','#cbb894','#e8d3ae'], accent:'#c0563a', night:false },
+  { name:'هربشنت', sky:['#0b2a4a','#1c5c7a'], sun:'#f4f1d0', road:'#3f444a', road2:'#34383d', side:'#b9b2a0', wall:['#9fb0b8','#8d9ea6','#a9b7bc','#c2ccd0'], accent:'#2a7f8c', night:true },
+  { name:'الشراهنة', sky:['#f6b26b','#f7dfa5'], sun:'#ffd166', road:'#575b60', road2:'#494d52', side:'#e0cfa8', wall:['#e6c79c','#d7ae7d','#cdb08b','#e9d6b0'], accent:'#8c3b2e', night:false },
+  { name:'الشوشة', sky:['#8e6bb3','#f0a6a0'], sun:'#ffd9a0', road:'#4e5257', road2:'#414549', side:'#cfc2a5', wall:['#dcc39c','#c9a97f','#bfa98c','#e0cdac'], accent:'#3f6b52', night:false },
+  { name:'سدس', sky:['#f0b25a','#ffe6b0'], sun:'#fff0b8', road:'#6b6055', road2:'#5b5148', side:'#e2cfa2', wall:['#e8c79a','#dbb079','#cf9f6a','#f0d9b0'], accent:'#a34b2a', night:false },
+  { name:'الفقاعي', sky:['#f0b25a','#ffe6b0'], sun:'#fff0b8', road:'#6b6055', road2:'#5b5148', side:'#e2cfa2', wall:['#e8c79a','#dbb079','#cf9f6a','#f0d9b0'], accent:'#a34b2a', night:false }
 ];
 
 // أنواع العوائق
@@ -147,4 +143,4 @@ const PICKUPS = {
 };
 
 // لافتات المحلات
-const SHOP_SIGNS = ['كشري التحرير','فول وطعمية','بقالة أم سعيد','ميكانيكا أسطى رمضان','حلاق الأمل','عصير قصب','سوبر ماركت النور','فرن الفجر','توك توك للإيجار','بطاطس بالفرن'];
+const SHOP_SIGNS = ['كشري الفشن','فول وطعمية','بقالة أم سعيد','ميكانيكا أسطى رمضان','حلاق الأمل','عصير قصب','سوبر ماركت النور','فرن الفجر','توك توك للإيجار','بطاطس بالفرن'];
