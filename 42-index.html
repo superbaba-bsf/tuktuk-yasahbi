@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>توكتوك يصاحبي</title>
+<meta name="description" content="لعبة سباق تكاتك مصرية: شوارع وحواري، شخصيات، وجمل على ورا التكاتك.">
+<meta name="theme-color" content="#0d5c63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="توكتوك يصاحبي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<!-- ===== HUD ===== -->
+<div id="hud" class="hud hidden">
+  <div class="hud-top">
+    <div class="hud-pill" id="scorePill"><span class="hud-lbl">نقط</span> <b id="scoreVal">0</b></div>
+    <div class="hud-pill" id="coinPill"><span class="hud-lbl">جنيه</span> <b id="coinVal">0</b></div>
+    <div class="hud-pill hearts" id="heartsPill">❤❤❤</div>
+  </div>
+  <div class="hud-mid">
+    <div id="levelTag" class="level-tag">شبرا</div>
+    <div id="combo" class="combo"></div>
+  </div>
+  <div class="hud-bottom">
+    <button id="hornBtn" class="horn" type="button" aria-label="كلاكس">كلاكس</button>
+    <div class="speedo"><b id="speedVal">0</b><span>كم/س</span></div>
+    <button id="pauseBtn" class="pause" type="button" aria-label="وقف">⏸</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<section id="home" class="screen home">
+  <div class="home-inner">
+    <div class="logo">
+      <div class="logo-emoji" aria-hidden="true">🛺</div>
+      <h1>توكتوك يصاحبي</h1>
+      <p class="tagline">سباق في حواري مصر… من غير بنزين غالي</p>
+    </div>
+
+    <div class="pick">
+      <div class="pick-head">اختار سواقك</div>
+      <div id="chars" class="chars"></div>
+    </div>
+
+    <div id="charSlogan" class="slogan-card">
+      <span class="slogan-lbl">مكتوب على ورا توكتوكك</span>
+      <span id="sloganText" class="slogan-text"></span>
+      <span id="charLine" class="slogan-sub"></span>
+    </div>
+
+    <button id="startBtn" class="btn-main" type="button">يلا بينا</button>
+
+    <div class="home-foot">
+      <div class="best">أحسن نتيجة: <b id="bestHome">0</b></div>
+      <button id="soundBtn" class="mini" type="button">الصوت: شغال</button>
+      <button id="helpBtn" class="mini" type="button">إزاي تلعب؟</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HELP ===== -->
+<section id="help" class="screen sheet hidden">
+  <div class="sheet-card">
+    <h2>إزاي تلعب؟</h2>
+    <ul>
+      <li>حرّك صباعك يمين وشمال على الشاشة، التوكتوك يمشي ورا صباعك.</li>
+      <li>على الكمبيوتر: الأسهم أو A و D.</li>
+      <li>دوس <b>كلاكس</b> عشان التوكتوك اللي قدامك يوسّع لك الطريق.</li>
+      <li>اجمع الجنيهات، والشاي بيديك دفعة، والعيش بيرجّع لك قلب.</li>
+      <li>خليك بعيد عن الميكروباص والحفر وعربيات الكارو… وخد بالك من القطط.</li>
+      <li>عدّي جنب العربيات بمسافة قريبة تاخد نقط زيادة.</li>
+    </ul>
+    <button id="helpClose" class="btn-main" type="button">تمام</button>
+  </div>
+</section>
+
+<!-- ===== PAUSE ===== -->
+<section id="pause" class="screen sheet hidden">
+  <div class="sheet-card">
+    <h2>استراحة شاي</h2>
+    <p class="muted">العجلة واقفة، والدنيا مستنية.</p>
+    <button id="resumeBtn" class="btn-main" type="button">كمّل</button>
+    <button id="quitBtn" class="mini wide" type="button">اطلع للرئيسية</button>
+  </div>
+</section>
+
+<!-- ===== GAME OVER ===== -->
+<section id="over" class="screen sheet hidden">
+  <div class="sheet-card">
+    <h2 id="overTitle">خلصت الحكاية</h2>
+    <p id="overLine" class="muted"></p>
+    <div class="over-stats">
+      <div><span>النقط</span><b id="overScore">0</b></div>
+      <div><span>جنيه</span><b id="overCoins">0</b></div>
+      <div><span>أحسن</span><b id="overBest">0</b></div>
+    </div>
+    <button id="againBtn" class="btn-main" type="button">تاني</button>
+    <button id="homeBtn" class="mini wide" type="button">الرئيسية</button>
+  </div>
+</section>
+
+<div id="banner" class="banner hidden"><span id="bannerText"></span></div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
