@@ -1,5 +1,5 @@
 /* توكتوك يصاحبي — service worker: كل الملفات على الجهاز */
-var CACHE = 'tuktuk-v1';
+var CACHE = 'tuktuk-v2';
 var FILES = [
   './',
   'index.html',
