@@ -143,7 +143,7 @@ function makeGrads() {
 function resetGame() {
   S.dist = 0; S.speed = 13; S.target = 13; S.score = 0; S.coins = 0; S.hearts = 3;
   S.level = 0; S.invuln = 1.2; S.boost = 0; S.combo = 0; S.comboT = 0; S.shake = 0;
-  S.hornCd = 0; S.t = 0; S.flip = 0;
+  S.hornCd = 0; S.t = 0; S.flip = 0; S.finishT = 0;
   P.x = 0; P.tx = 0; P.tilt = 0; P.wobble = 0;
   objs.length = 0; props.length = 0; parts.length = 0; bubbles.length = 0;
   propCursor = [0, 0]; spawnZ = 55; nextLevel = 700;
@@ -182,6 +182,20 @@ function gameOver() {
     'حصل خير، العجلة لسه سليمة.',
     'ده كان مشوار محترم، بجد.'
   ]);
+  show(elOver, true);
+}
+
+function tripDone() {
+  S.mode = 'over';
+  show(elHud, false);
+  var best = Math.max(S.best, Math.floor(S.score));
+  S.best = best; store('tuk.best', best);
+  $('overScore').textContent = Math.floor(S.score);
+  $('overCoins').textContent = S.coins;
+  $('overBest').textContent = best;
+  $('bestHome').textContent = best;
+  $('overTitle').textContent = 'وصلنا الفقاعي';
+  $('overLine').textContent = 'المشوار كامل من الفشن للفقاعي… أسطى بجد.';
   show(elOver, true);
 }
 
@@ -395,12 +409,18 @@ function update(dt) {
   if (S.hornCd > 0) S.hornCd -= dt;
   if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) { S.combo = 0; elCombo.classList.remove('show'); } }
 
-  // level
-  if (S.dist > nextLevel) {
+  // محطات المشوار بالترتيب، وآخر محطة الفقاعي
+  if (S.dist > nextLevel && S.level < STREETS.length - 1) {
     S.level++; nextLevel += 700;
     makeGrads();
-    banner(STREETS[S.level % STREETS.length].name);
-    elLevel.textContent = STREETS[S.level % STREETS.length].name;
+    var nm = STREETS[S.level].name;
+    banner(nm);
+    elLevel.textContent = nm;
+    if (S.level === STREETS.length - 1) S.finishT = 2.4;
+  }
+  if (S.finishT > 0) {
+    S.finishT -= dt;
+    if (S.finishT <= 0 && S.mode === 'play') tripDone();
   }
 
   // flip in progress: no steering, exaggerated physics
@@ -722,16 +742,23 @@ function drawVehicle(o, z) {
     ctx.fillRect(cx - w * 0.44, yb - h * 0.18, w * 0.16, h * 0.18);
     ctx.fillRect(cx + w * 0.28, yb - h * 0.18, w * 0.16, h * 0.18);
   } else if (o.type === 'caro') {
-    // donkey cart
-    ctx.fillStyle = '#8a6a3f';
-    rr(ctx, cx - w * 0.45, yb - h * 0.6, w * 0.9, h * 0.32, 3); ctx.fill();
-    ctx.fillStyle = '#a9803f';
-    rr(ctx, cx - w * 0.2, yb - h * 1.05, w * 0.42, h * 0.5, 4); ctx.fill();
-    ctx.fillStyle = '#7a5a30';
-    ctx.beginPath(); ctx.arc(cx + w * 0.12, yb - h * 1.12, h * 0.13, 0, 6.3); ctx.fill();
+    // كارو
+    ctx.fillStyle = '#b8a06a';
+    rr(ctx, cx - w * 0.46, yb - h * 0.62, w * 0.92, h * 0.34, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,30,15,.55)'; ctx.lineWidth = Math.max(0.8, w * 0.02);
+    rr(ctx, cx - w * 0.46, yb - h * 0.62, w * 0.92, h * 0.34, 3); ctx.stroke();
+    ctx.fillStyle = '#d9c583';
+    rr(ctx, cx - w * 0.4, yb - h * 0.86, w * 0.8, h * 0.26, 3); ctx.fill();
+    ctx.fillStyle = '#9a7a45';
+    rr(ctx, cx - w * 0.24, yb - h * 1.02, w * 0.2, h * 0.34, 3); ctx.fill();
+    ctx.fillStyle = '#6d4f2a';
+    ctx.beginPath(); ctx.arc(cx - w * 0.14, yb - h * 1.06, h * 0.1, 0, 6.3); ctx.fill();
     ctx.fillStyle = '#2a2a2a';
-    ctx.beginPath(); ctx.arc(cx - w * 0.34, yb - h * 0.1, h * 0.14, 0, 6.3); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + w * 0.34, yb - h * 0.1, h * 0.14, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - w * 0.32, yb - h * 0.1, h * 0.14, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + w * 0.32, yb - h * 0.1, h * 0.14, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = '#c8b88a'; ctx.lineWidth = Math.max(0.7, w * 0.015);
+    ctx.beginPath(); ctx.arc(cx - w * 0.32, yb - h * 0.1, h * 0.07, 0, 6.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + w * 0.32, yb - h * 0.1, h * 0.07, 0, 6.3); ctx.stroke();
   } else if (o.type === 'koshary') {
     ctx.fillStyle = '#c0552f';
     rr(ctx, cx - w * 0.45, yb - h * 0.75, w * 0.9, h * 0.72, 4); ctx.fill();
@@ -786,110 +813,188 @@ function drawVehicle(o, z) {
 
 function drawTuk(cx, baseY, u, tuk, isPlayer) {
   var k = u * (isPlayer ? 0.44 : 0.28);
-  var hw = k / 2;
+  var hw = k * 0.5;
+  var fw = hw * 0.7;
   var HH = k * 1.0;
   var LL = k * 0.95;
-  var dx = -LL * 0.42, dy = LL * 0.5;
-  var fw = hw * 0.6;
+  var dx = -LL * 0.40, dy = LL * 0.44;
+  var YEL = '#f5c518', YEL2 = '#c99a06';
+  var body = tuk.body, body2 = tuk.body2;
+  var dark = '#141619';
   function P(x, y, z) { return [cx + x + z * dx, baseY - y - z * dy]; }
+  function poly(pts, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var q = 1; q < pts.length; q++) ctx.lineTo(pts[q][0], pts[q][1]);
+    ctx.closePath(); ctx.fill();
+  }
   var i;
+
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,.28)';
+
+  // ظل
+  ctx.fillStyle = 'rgba(0,0,0,.26)';
   ctx.beginPath();
-  ctx.ellipse(cx + dx * 0.45, baseY - dy * 0.28, k * 0.68, k * 0.17, 0.2, 0, 6.3);
+  ctx.ellipse(cx + dx * 0.42, baseY - dy * 0.16, k * 0.62, k * 0.15, 0.14, 0, 6.3);
   ctx.fill();
-  var rb = P(hw * 0.82, 0, 0);
-  ctx.fillStyle = '#101010';
-  ctx.beginPath(); ctx.ellipse(rb[0], rb[1] - k * 0.1, k * 0.14, k * 0.115, 0.16, 0, 6.3); ctx.fill();
-  var A = P(-hw, 0, 0), B = P(-fw, 0, 1), C = P(-fw * 0.94, HH * 0.94, 1), D = P(-hw * 0.92, HH, 0);
-  var sg = ctx.createLinearGradient(A[0], A[1], C[0], C[1]);
-  sg.addColorStop(0, tuk.body2); sg.addColorStop(1, tuk.body);
-  ctx.fillStyle = sg;
-  ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.closePath(); ctx.fill();
-  var s1 = P(-hw * 0.95, HH * 0.74, 0.05), s2 = P(-fw * 0.98, HH * 0.7, 0.95), s3 = P(-fw * 0.98, HH * 0.52, 0.95), s4 = P(-hw * 0.95, HH * 0.54, 0.05);
-  ctx.fillStyle = 'rgba(20,34,44,.85)';
-  ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.lineTo(s3[0], s3[1]); ctx.lineTo(s4[0], s4[1]); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(0.8, k * 0.012);
-  var l1 = P(-hw * 0.97, HH * 0.3, 0.02), l2 = P(-fw * 0.99, HH * 0.28, 0.98);
-  ctx.beginPath(); ctx.moveTo(l1[0], l1[1]); ctx.lineTo(l2[0], l2[1]); ctx.stroke();
-  var FBL = P(-fw, 0, 1), FBR = P(fw, 0, 1), FTR = P(fw * 0.9, HH * 0.92, 1), FTL = P(-fw * 0.94, HH * 0.94, 1);
-  var fg = ctx.createLinearGradient(FBL[0], FBL[1], FBR[0], FTR[1]);
-  fg.addColorStop(0, tuk.body); fg.addColorStop(1, tuk.body2);
-  ctx.fillStyle = fg;
-  ctx.beginPath(); ctx.moveTo(FBL[0], FBL[1]); ctx.lineTo(FBR[0], FBR[1]); ctx.lineTo(FTR[0], FTR[1]); ctx.lineTo(FTL[0], FTL[1]); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#ffe9a8';
-  ctx.beginPath(); ctx.ellipse((FBL[0] + FBR[0]) / 2, FBL[1] - HH * 0.2, k * 0.045, k * 0.035, 0, 0, 6.3); ctx.fill();
-  var cA = P(-hw * 1.04, HH * 1.03, 0), cB = P(hw * 1.04, HH * 1.03, 0);
-  var cC = P(fw * 1.14, HH * 0.97, 1), cD = P(-fw * 1.14, HH * 0.97, 1);
-  ctx.fillStyle = tuk.roof;
-  ctx.beginPath(); ctx.moveTo(cA[0], cA[1]); ctx.lineTo(cB[0], cB[1]); ctx.lineTo(cC[0], cC[1]); ctx.lineTo(cD[0], cD[1]); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(0,0,0,.22)';
+
+  // العجلة الأمامية الواحدة
+  var FW = P(-fw * 1.02, 0, 1);
+  ctx.fillStyle = '#0e0e10';
+  ctx.beginPath(); ctx.ellipse(FW[0], FW[1] - k * 0.03, k * 0.1, k * 0.09, 0.1, 0, 6.3); ctx.fill();
+
+  // العجلتين الخلفيتين
+  var rwA = P(-hw * 0.98, 0, 0), rwB = P(hw * 0.98, 0, 0);
+  for (i = 0; i < 2; i++) {
+    var w = i ? rwB : rwA;
+    ctx.fillStyle = '#0e0e10';
+    ctx.beginPath(); ctx.ellipse(w[0], w[1] - k * 0.11, k * 0.15, k * 0.125, 0.05, 0, 6.3); ctx.fill();
+    ctx.fillStyle = YEL2;
+    ctx.beginPath(); ctx.ellipse(w[0], w[1] - k * 0.11, k * 0.062, k * 0.052, 0.05, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.ellipse(w[0], w[1] - k * 0.11, k * 0.026, k * 0.022, 0.05, 0, 6.3); ctx.fill();
+  }
+
+  // شاسيه
+  var chA = P(-hw * 1.02, HH * 0.1, 0), chB = P(-fw * 1.02, HH * 0.08, 1);
+  ctx.strokeStyle = '#0b0b0d'; ctx.lineWidth = Math.max(1.2, k * 0.055);
+  ctx.beginPath(); ctx.moveTo(chA[0], chA[1]); ctx.lineTo(chB[0], chB[1]); ctx.stroke();
+
+  // ---------- جنب الكابينة (الشمال) ----------
+  var sA = P(-hw * 0.99, HH * 0.12, 0), sB = P(-fw * 0.99, HH * 0.1, 1);
+  var sC = P(-fw * 0.88, HH * 0.84, 1), sD = P(-hw * 0.94, HH * 0.88, 0);
+  poly([sA, sB, sC, sD], '#17191c');
+  var sg = ctx.createLinearGradient(sA[0], sA[1], sC[0], sC[1]);
+  sg.addColorStop(0, body2); sg.addColorStop(1, body);
+  poly([P(-hw * 0.988, HH * 0.44, 0), P(-fw * 0.988, HH * 0.42, 1),
+        P(-fw * 0.9, HH * 0.7, 1), P(-hw * 0.955, HH * 0.72, 0)], sg);
+  // حزام أصفر على الجنب
+  poly([P(-hw * 0.985, HH * 0.3, 0), P(-fw * 0.985, HH * 0.28, 1),
+        P(-fw * 0.95, HH * 0.42, 1), P(-hw * 0.965, HH * 0.44, 0)], YEL);
+  // تحت الجنب أسود
+  poly([P(-hw * 0.985, HH * 0.12, 0), P(-fw * 0.985, HH * 0.1, 1),
+        P(-fw * 0.98, HH * 0.28, 1), P(-hw * 0.98, HH * 0.3, 0)], dark);
+
+  // ---------- المقدمة ----------
+  var FBL = P(-fw, HH * 0.1, 1), FBR = P(fw, HH * 0.1, 1);
+  var FTR = P(fw * 0.9, HH * 0.62, 1), FTL = P(-fw * 0.9, HH * 0.62, 1);
+  var fg = ctx.createLinearGradient(FBL[0], FBL[1], FTR[0], FTR[1]);
+  fg.addColorStop(0, YEL); fg.addColorStop(1, YEL2);
+  poly([FBL, FBR, FTR, FTL], fg);
+  // كشافين مدورين
+  var hlL = P(-fw * 0.52, HH * 0.34, 1), hlR = P(fw * 0.52, HH * 0.34, 1);
+  for (i = 0; i < 2; i++) {
+    var hl = i ? hlR : hlL;
+    ctx.fillStyle = 'rgba(255,240,180,.35)';
+    ctx.beginPath(); ctx.arc(hl[0], hl[1], k * 0.075, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#fff8d8';
+    ctx.beginPath(); ctx.arc(hl[0], hl[1], k * 0.048, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = '#8c7a3a'; ctx.lineWidth = Math.max(0.6, k * 0.012);
+    ctx.beginPath(); ctx.arc(hl[0], hl[1], k * 0.048, 0, 6.3); ctx.stroke();
+  }
+  // إزاز قدام
+  var wA = P(-fw * 0.9, HH * 0.62, 1), wB = P(fw * 0.9, HH * 0.62, 1);
+  var wC = P(fw * 0.84, HH * 0.88, 1), wD = P(-fw * 0.84, HH * 0.88, 1);
+  poly([wA, wB, wC, wD], 'rgba(22,38,50,.92)');
+  ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = Math.max(0.7, k * 0.014);
+  var g1 = P(-fw * 0.66, HH * 0.66, 1), g2 = P(-fw * 0.2, HH * 0.84, 1);
+  ctx.beginPath(); ctx.moveTo(g1[0], g1[1]); ctx.lineTo(g2[0], g2[1]); ctx.stroke();
+
+  // عمودين السقف
+  var pR = P(hw * 0.9, HH * 0.9, 0), pRT = P(hw * 0.98, HH * 1.0, 0);
+  ctx.strokeStyle = '#1b1d20'; ctx.lineWidth = Math.max(1, k * 0.03);
+  ctx.beginPath(); ctx.moveTo(pR[0], pR[1]); ctx.lineTo(pRT[0], pRT[1]); ctx.stroke();
+
+  // ---------- ظهر الكابينة ----------
+  var RBL = P(-hw, HH * 0.12, 0), RBR = P(hw, HH * 0.12, 0);
+  var RTR = P(hw * 0.94, HH * 0.9, 0), RTL = P(-hw * 0.94, HH * 0.9, 0);
   ctx.beginPath();
-  ctx.moveTo(cA[0], cA[1]); ctx.lineTo(cB[0], cB[1]);
-  ctx.lineTo(cB[0], cB[1] + HH * 0.05); ctx.lineTo(cA[0], cA[1] + HH * 0.05);
-  ctx.closePath(); ctx.fill();
-  var RBL = P(-hw, 0, 0), RBR = P(hw, 0, 0), RTR = P(hw * 0.92, HH, 0), RTL = P(-hw * 0.92, HH, 0);
-  var g1 = ctx.createLinearGradient(RBL[0], RTL[1], RBR[0], RBL[1]);
-  g1.addColorStop(0, tuk.body); g1.addColorStop(1, tuk.body2);
-  ctx.fillStyle = g1;
+  ctx.moveTo(RBL[0], RBL[1]);
+  ctx.lineTo(RBR[0], RBR[1]);
+  ctx.lineTo(RBR[0], RTR[1] + k * 0.07);
+  ctx.quadraticCurveTo(RBR[0], RTR[1], RBR[0] - k * 0.08, RTR[1]);
+  ctx.lineTo(RTL[0] + k * 0.08, RTL[1]);
+  ctx.quadraticCurveTo(RTL[0], RTL[1], RTL[0], RTL[1] + k * 0.07);
+  ctx.closePath();
+  var rg = ctx.createLinearGradient(RBL[0], RBL[1], RBR[0], RTL[1]);
+  rg.addColorStop(0, '#1b1e22'); rg.addColorStop(0.5, '#111316'); rg.addColorStop(1, '#1b1e22');
+  ctx.fillStyle = rg; ctx.fill();
+  var bg = ctx.createLinearGradient(RBL[0], 0, RBR[0], 0);
+  bg.addColorStop(0, body2); bg.addColorStop(0.5, body); bg.addColorStop(1, body2);
+  poly([P(-hw * 0.97, HH * 0.16, 0), P(hw * 0.97, HH * 0.16, 0),
+        P(hw * 0.96, HH * 0.26, 0), P(-hw * 0.96, HH * 0.26, 0)], bg);
+
+  // ---------- السقف المقوّس ----------
+  var cA = P(-hw * 1.05, HH * 1.02, 0), cB = P(hw * 1.05, HH * 1.02, 0);
+  var cC = P(fw * 1.02, HH * 0.94, 1), cD = P(-fw * 1.02, HH * 0.94, 1);
+  var cg = ctx.createLinearGradient(cA[0], cA[1], cC[0], cC[1]);
+  cg.addColorStop(0, '#2a2d31'); cg.addColorStop(0.5, '#15171a'); cg.addColorStop(1, '#26292d');
   ctx.beginPath();
-  ctx.moveTo(RBL[0], RBL[1] - k * 0.06);
-  ctx.lineTo(RBL[0], RTL[1] + HH * 0.05);
-  ctx.quadraticCurveTo(RTL[0], RTL[1], RTL[0] + k * 0.05, RTL[1]);
-  ctx.lineTo(RTR[0] - k * 0.05, RTR[1]);
-  ctx.quadraticCurveTo(RTR[0], RTR[1], RTR[0], RTR[1] + HH * 0.05);
-  ctx.lineTo(RBR[0], RBR[1] - k * 0.05);
-  ctx.quadraticCurveTo(cx, RBR[1] + k * 0.05, RBL[0], RBL[1] - k * 0.06);
-  ctx.closePath(); ctx.fill();
-  var winW = hw * 1.4, winY = baseY - HH * 0.9;
-  ctx.fillStyle = 'rgba(18,30,40,.9)';
-  rr(ctx, cx - winW / 2, winY, winW, HH * 0.18, k * 0.03); ctx.fill();
-  ctx.fillStyle = 'rgba(8,8,12,.95)';
-  ctx.beginPath(); ctx.arc(cx - winW * 0.2, winY + HH * 0.1, k * 0.04, 0, 6.3); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + winW * 0.17, winY + HH * 0.1, k * 0.036, 0, 6.3); ctx.fill();
-  var pw = hw * 1.7, pxc = cx - pw / 2;
+  ctx.moveTo(cD[0], cD[1]);
+  ctx.lineTo(cC[0], cC[1]);
+  ctx.quadraticCurveTo(cB[0] + k * 0.06, cB[1] + k * 0.03, cB[0], cB[1]);
+  ctx.quadraticCurveTo(cx + dx * 0.45, cA[1] - k * 0.13, cA[0], cA[1]);
+  ctx.quadraticCurveTo(cD[0] - k * 0.04, cD[1] + k * 0.02, cD[0], cD[1]);
+  ctx.closePath();
+  ctx.fillStyle = cg; ctx.fill();
+  // حرف السقف
+  ctx.strokeStyle = '#3b3f44'; ctx.lineWidth = Math.max(1, k * 0.022);
+  ctx.beginPath();
+  ctx.moveTo(cA[0], cA[1]);
+  ctx.quadraticCurveTo(cx + dx * 0.45, cA[1] - k * 0.14, cB[0], cB[1]);
+  ctx.stroke();
+
+  // ---------- اللافتة (اليافطة) ----------
+  var pw = hw * 1.5, pxc = cx - pw / 2;
   var lines = tuk._lines || wrapText(tuk.slogan, pw * 0.9, fontFor(6, 700));
-  var maxBH = HH * 0.5;
-  var fs = Math.min(pw * (isPlayer ? 0.115 : 0.105), maxBH / (lines.length * 1.16 + 1.4));
+  var maxBH = HH * 0.34;
+  var fs = Math.min(pw * (isPlayer ? 0.13 : 0.115), maxBH / (lines.length * 1.16 + 1.4));
   var nameFs = fs * 0.62, lh = fs * 1.16;
-  var ph = lines.length * lh + nameFs * 1.7 + fs * 0.25;
-  var ptop = baseY - HH * 0.67;
+  var ph = lines.length * lh + nameFs * 1.8 + fs * 0.3;
+  var ptop = baseY - HH * 0.78;
+  ctx.fillStyle = YEL;
+  rr(ctx, pxc - k * 0.035, ptop - k * 0.035, pw + k * 0.07, ph + k * 0.07, k * 0.03); ctx.fill();
   ctx.fillStyle = '#fffaf0';
-  rr(ctx, pxc, ptop, pw, ph, k * 0.018); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = Math.max(0.6, u * 0.003);
-  rr(ctx, pxc, ptop, pw, ph, k * 0.018); ctx.stroke();
+  rr(ctx, pxc, ptop, pw, ph, k * 0.02); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = Math.max(0.6, u * 0.003);
+  rr(ctx, pxc, ptop, pw, ph, k * 0.02); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#1d2b33'; ctx.font = fontFor(fs, 700);
-  var ty = ptop + fs * 0.58;
+  var ty = ptop + fs * 0.62;
   for (i = 0; i < lines.length; i++) { ctx.fillText(lines[i], cx, ty, pw * 0.94); ty += lh; }
-  ctx.fillStyle = tuk.body2; ctx.font = fontFor(nameFs, 700);
-  ctx.fillText(tuk.name, cx, ty + nameFs * 0.2, pw * 0.85);
-  var tc = ['#f2b23a', '#d1462f', '#17a2a8'];
-  for (i = 0; i < 3; i++) {
-    ctx.fillStyle = tc[i];
-    ctx.beginPath();
-    ctx.arc(cA[0] + (cB[0] - cA[0]) * (0.16 + i * 0.34), cA[1] + HH * 0.06, Math.max(0.8, k * 0.017), 0, 6.3);
-    ctx.fill();
-  }
-  var fwx = FBL[0] - k * 0.01, fwy = FBL[1] - k * 0.02;
-  ctx.fillStyle = '#141414';
-  ctx.beginPath(); ctx.ellipse(fwx, fwy, k * 0.135, k * 0.115, 0.1, 0, 6.3); ctx.fill();
-  ctx.fillStyle = '#5a5a5a';
-  ctx.beginPath(); ctx.ellipse(fwx, fwy, k * 0.05, k * 0.042, 0.1, 0, 6.3); ctx.fill();
-  ctx.fillStyle = '#141414';
-  ctx.beginPath(); ctx.ellipse(RBL[0] + k * 0.05, RBL[1] - k * 0.1, k * 0.145, k * 0.12, 0.16, 0, 6.3); ctx.fill();
-  ctx.fillStyle = '#4a4a4a';
-  ctx.beginPath(); ctx.ellipse(RBL[0] + k * 0.05, RBL[1] - k * 0.1, k * 0.05, k * 0.042, 0.16, 0, 6.3); ctx.fill();
-  ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = Math.max(0.8, k * 0.013);
-  var m1 = P(-hw * 0.98, HH * 0.78, 0.08), m2 = P(-hw * 1.3, HH * 0.84, 0.08);
-  ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke();
-  ctx.fillStyle = '#1d2b33';
-  rr(ctx, m2[0] - k * 0.026, m2[1] - k * 0.017, k * 0.052, k * 0.038, 2); ctx.fill();
-  ctx.fillStyle = '#ff5f4a';
-  rr(ctx, RBL[0] + k * 0.03, baseY - HH * 0.25, k * 0.07, HH * 0.048, 1.5); ctx.fill();
-  rr(ctx, RBR[0] - k * 0.1, baseY - HH * 0.23, k * 0.07, HH * 0.048, 1.5); ctx.fill();
+  ctx.fillStyle = YEL2; ctx.font = fontFor(nameFs, 700);
+  ctx.fillText(tuk.name, cx, ty + nameFs * 0.25, pw * 0.85);
+
+  // ---------- فوانيس ورا ----------
+  ctx.fillStyle = '#e03b2a';
+  rr(ctx, RBL[0] + k * 0.03, baseY - HH * 0.29, k * 0.075, HH * 0.055, 2); ctx.fill();
+  rr(ctx, RBR[0] - k * 0.105, baseY - HH * 0.29, k * 0.075, HH * 0.055, 2); ctx.fill();
+  // دلاية/نمرة
   ctx.fillStyle = '#e8e2d0';
-  rr(ctx, cx - k * 0.08, baseY - HH * 0.13, k * 0.16, HH * 0.042, 1.5); ctx.fill();
+  rr(ctx, cx - k * 0.085, baseY - HH * 0.19, k * 0.17, HH * 0.045, 1.5); ctx.fill();
+
+  // ---------- رفارف صفرا على العجل ----------
+  ctx.strokeStyle = YEL; ctx.lineWidth = Math.max(1, k * 0.035);
+  for (i = 0; i < 2; i++) {
+    var wf = i ? rwB : rwA;
+    ctx.beginPath();
+    ctx.ellipse(wf[0], wf[1] - k * 0.11, k * 0.17, k * 0.14, 0.05, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.stroke();
+  }
+
+  // ---------- المرايات ----------
+  for (i = 0; i < 2; i++) {
+    var sgn = i ? 1 : -1;
+    var m1 = P(sgn * fw * 0.92, HH * 0.84, 1), m2 = P(sgn * fw * 1.55, HH * 0.9, 1);
+    ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = Math.max(0.8, k * 0.014);
+    ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke();
+    ctx.fillStyle = '#1d2b33';
+    rr(ctx, m2[0] - k * 0.03, m2[1] - k * 0.02, k * 0.06, k * 0.042, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(180,220,235,.5)';
+    rr(ctx, m2[0] - k * 0.024, m2[1] - k * 0.014, k * 0.042, k * 0.026, 1.5); ctx.fill();
+  }
+
   ctx.restore();
 }
 
