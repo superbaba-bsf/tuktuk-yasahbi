@@ -16,7 +16,7 @@ jobs:
           for f in *.html *.css *.js *.png *.webmanifest; do
             [ -e "$f" ] || continue
             base=$(echo "$f" | sed -E 's/^[0-9]+-//')
-            if [ "$base" != "$f" ] && [ ! -e "$base" ]; then git mv "$f" "$base"; fi
+            if [ "$base" != "$f" ]; then git mv -f "$f" "$base"; fi
           done
           git add -A
           git commit -m "fix file names" || echo "nothing to commit"
