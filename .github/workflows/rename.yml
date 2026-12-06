@@ -1,0 +1,23 @@
+name: fix-file-names
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: strip numeric prefixes
+        run: |
+          git config user.name "name-fixer"
+          git config user.email "name-fixer@users.noreply.github.com"
+          for f in *.html *.css *.js *.png *.webmanifest; do
+            [ -e "$f" ] || continue
+            base=$(echo "$f" | sed -E 's/^[0-9]+-//')
+            if [ "$base" != "$f" ] && [ ! -e "$base" ]; then git mv "$f" "$base"; fi
+          done
+          git add -A
+          git commit -m "fix file names" || echo "nothing to commit"
+          git push
